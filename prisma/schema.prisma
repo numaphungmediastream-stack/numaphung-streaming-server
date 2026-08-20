@@ -1,0 +1,62 @@
+// Prisma Schema Configuration
+// To switch to PostgreSQL, change provider to "postgresql" and update the DATABASE_URL in your .env file.
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id                  Int          @id @default(autoincrement())
+  email               String       @unique
+  username            String?      @unique
+  passwordHash        String
+  isPremium           Boolean      @default(false)
+  premiumUntil        DateTime?
+  googleAccessToken   String?
+  googleRefreshToken  String?
+  facebookAccessToken String?
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+  streamState         StreamState?
+  logs                Log[]
+}
+
+model StreamState {
+  id                  Int       @id @default(autoincrement())
+  userId              Int       @unique
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title               String    @default("Live Broadcast")
+  description         String    @default("Broadcasting live from AG Streaming!")
+  thumbnailPath       String?   // Path to saved thumbnail on backend
+  youtubeBroadcastId  String?
+  youtubeStreamId     String?
+  youtubeIngestUrl    String?   // YouTube Ingestion RTMPS URL + Key
+  facebookLiveVideoId String?
+  facebookIngestUrl   String?   // Facebook Ingestion RTMPS URL + Key
+  streamToken         String?   // Randomized secure token for the RTMP connection validation
+  isActive            Boolean   @default(false)
+  startedAt           DateTime?
+  updatedAt           DateTime  @updatedAt
+}
+
+model Log {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  level     String   // e.g. "INFO", "WARNING", "ERROR"
+  message   String
+  timestamp DateTime @default(now())
+}
+
+model PasswordResetCode {
+  id        Int      @id @default(autoincrement())
+  email     String
+  code      String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}

@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AG Streaming - Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient-start: #0a0b10;
+      --bg-gradient-end: #121420;
+      --panel-bg: rgba(22, 24, 37, 0.7);
+      --panel-border: rgba(255, 255, 255, 0.07);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent-cyan: #06b6d4;
+      --accent-violet: #8b5cf6;
+      --accent-green: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --input-bg: rgba(15, 17, 28, 0.8);
+      --transition-speed: 0.25s;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(10, 11, 16, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    h1, h2, h3 {
+      font-family: 'Outfit', sans-serif;
+    }
+
+    /* Auth Screen Overlay */
+    #auth-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(18, 20, 32, 0.85) 0%, #0a0b10 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      transition: opacity var(--transition-speed) ease;
+    }
+
+    .auth-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      width: 100%;
+      max-width: 420px;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 40px rgba(139, 92, 246, 0.15);
+      text-align: center;
+    }
+
+    .auth-logo {
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .auth-subtitle {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 30px;
+    }
+
+    .form-group {
+      text-align: left;
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .form-input {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: white;
+      font-size: 0.95rem;
+      transition: all var(--transition-speed);
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 10px rgba(6, 182, 212, 0.3);
+    }
+
+    .password-wrapper {
+      position: relative;
+    }
+
+    .password-wrapper .form-input {
+      padding-right: 44px;
+    }
+
+    .toggle-password-btn {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.15rem;
+      padding: 4px;
+      transition: color var(--transition-speed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .toggle-password-btn:hover {
+      color: var(--accent-cyan);
+    }
+
+    .auth-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: opacity var(--transition-speed), transform 0.1s;
+    }
+
+    .auth-btn:hover {
+      opacity: 0.9;
+    }
+
+    .auth-btn:active {
+      transform: scale(0.98);
+    }
+
+    .error-msg {
+      color: var(--accent-red);
+      font-size: 0.85rem;
+      margin-top: 15px;
+      min-height: 20px;
+    }
+
+    /* Main Dashboard Layout */
+    #dashboard-screen {
+      display: none;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 30px 20px;
+      flex-direction: column;
+      gap: 30px;
+    }
+
+    /* Navigation / Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 20px 30px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
+    }
+
+    .logo-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: white;
+    }
+
+    .admin-info {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .admin-name {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .logout-btn {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: var(--accent-red);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.85rem;
+      transition: all var(--transition-speed);
+    }
+
+    .logout-btn:hover {
+      background: var(--accent-red);
+      color: white;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .stat-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--accent-cyan);
+    }
+
+    .stat-card.premium::before {
+      background: var(--accent-violet);
+    }
+
+    .stat-card.active-streams::before {
+      background: var(--accent-green);
+    }
+
+    .stat-info h3 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .stat-number {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: white;
+    }
+
+    .stat-icon {
+      font-size: 2.5rem;
+      opacity: 0.15;
+    }
+
+    /* Content Area Split */
+    .content-area {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 25px;
+    }
+
+    @media (max-width: 1024px) {
+      .content-area {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Users Control Panel */
+    .users-panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 16px;
+      padding: 25px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding-bottom: 15px;
+    }
+
+    .panel-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .search-box {
+      position: relative;
+      max-width: 320px;
+      width: 100%;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      padding: 10px 16px;
+      color: white;
+      font-size: 0.9rem;
+      transition: all var(--transition-speed);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+    }
+
+    /* Users Table/Grid */
+    .users-table-container {
+      overflow-x: auto;
+    }
+
+    .users-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .users-table th {
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .users-table td {
+      padding: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      font-size: 0.9rem;
+      vertical-align: middle;
+    }
+
+    .users-table tbody tr:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .user-email {
+      font-weight: 500;
+      color: white;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-premium {
+      background: rgba(139, 92, 246, 0.15);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      color: #c084fc;
+    }
+
+    .badge-free {
+      background: rgba(156, 163, 175, 0.15);
+      border: 1px solid rgba(156, 163, 175, 0.3);
+      color: var(--text-muted);
+    }
+
+    .badge-active {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #34d399;
+      animation: pulse 2s infinite;
+    }
+
+    .badge-idle {
+      background: rgba(107, 114, 128, 0.1);
+      color: #9ca3af;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 0.7; }
+      50% { opacity: 1; }
+      100% { opacity: 0.7; }
+    }
+
+    .action-btn {
+      background: rgba(6, 182, 212, 0.15);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      color: #22d3ee;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.8rem;
+      transition: all var(--transition-speed);
+    }
+
+    .action-btn:hover {
+      background: var(--accent-cyan);
+      color: black;
+      font-weight: 600;
+    }
+
+    /* Logs Panel */
+    .logs-panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 16px;
+      padding: 25px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      max-height: 520px;
+    }
+
+    .logs-console {
+      background: #06070d;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      padding: 15px;
+      flex-grow: 1;
+      overflow-y: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 300px;
+    }
+
+    .log-entry {
+      line-height: 1.4;
+      word-break: break-all;
+    }
+
+    .log-time {
+      color: var(--accent-cyan);
+      margin-right: 8px;
+    }
+
+    .log-level {
+      font-weight: bold;
+      margin-right: 8px;
+    }
+
+    .log-level.INFO { color: var(--accent-green); }
+    .log-level.WARNING { color: var(--accent-amber); }
+    .log-level.ERROR { color: var(--accent-red); }
+
+    .log-text {
+      color: #e5e7eb;
+    }
+
+    /* Modal Styling */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 500;
+    }
+
+    .modal-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      width: 100%;
+      max-width: 480px;
+      border-radius: 16px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+      animation: modalSlide 0.3s ease-out;
+    }
+
+    @keyframes modalSlide {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: color var(--transition-speed);
+    }
+
+    .modal-close:hover {
+      color: white;
+    }
+
+    .modal-body {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .modal-footer {
+      padding: 16px 24px;
+      background: rgba(0, 0, 0, 0.2);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition-speed);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+      color: white;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: var(--accent-red);
+    }
+
+    .btn-danger:hover {
+      background: var(--accent-red);
+      color: white;
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Switch toggle styling */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 26px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(255, 255, 255, 0.15);
+      transition: .4s;
+      border-radius: 34px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--accent-violet);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(24px);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1e1b4b;
+      border: 1px solid var(--accent-violet);
+      padding: 12px 24px;
+      border-radius: 8px;
+      color: white;
+      font-size: 0.9rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      display: none;
+      z-index: 2000;
+      animation: toastIn 0.3s ease-out;
+    }
+
+    @keyframes toastIn {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Auth Screen overlay -->
+  <div id="auth-screen">
+    <div class="auth-card">
+      <div class="auth-logo">AG STREAMING</div>
+      <div class="auth-subtitle">Enterprise Administration Node</div>
+      <form id="login-form">
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input type="text" id="username" class="form-input" required autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Secret Phrase (Password)</label>
+          <div class="password-wrapper">
+            <input type="password" id="password" class="form-input" required autocomplete="current-password">
+            <button type="button" id="toggle-password" class="toggle-password-btn" aria-label="Toggle password visibility">👁️</button>
+          </div>
+        </div>
+        <button type="submit" class="auth-btn">Initialize Connection</button>
+      </form>
+      <div id="login-error" class="error-msg"></div>
+    </div>
+  </div>
+
+  <!-- Main Dashboard -->
+  <div id="dashboard-screen">
+    <header>
+      <div class="logo-container">
+        <span class="logo-badge">SYSTEM PORTAL</span>
+        <span class="logo-title">AG Streaming</span>
+      </div>
+      <div class="admin-info">
+        <span class="admin-name" id="admin-user-display">Admin Node</span>
+        <button class="logout-btn" onclick="logout()">Terminate Session</button>
+      </div>
+    </header>
+
+    <!-- Stats summary section -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-info">
+          <h3>Total Registered Users</h3>
+          <div class="stat-number" id="stat-total-users">0</div>
+        </div>
+        <div class="stat-icon">👥</div>
+      </div>
+      <div class="stat-card premium">
+        <div class="stat-info">
+          <h3>Premium Node Access</h3>
+          <div class="stat-number" id="stat-premium-users">0</div>
+        </div>
+        <div class="stat-icon">💎</div>
+      </div>
+      <div class="stat-card active-streams">
+        <div class="stat-info">
+          <h3>Active Relays</h3>
+          <div class="stat-number" id="stat-active-relays">0</div>
+        </div>
+        <div class="stat-icon">📡</div>
+      </div>
+    </section>
+
+    <!-- Main Content Area -->
+    <div class="content-area">
+      <!-- Users list Panel -->
+      <section class="users-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">User Accounts Control</h2>
+          <div class="search-box">
+            <input type="text" id="user-search" class="search-input" placeholder="Search accounts by email..." oninput="filterUsers()">
+          </div>
+        </div>
+        <div class="users-table-container">
+          <table class="users-table">
+            <thead>
+              <tr>
+                <th>Account</th>
+                <th>Premium Tier</th>
+                <th>Validity</th>
+                <th>Stream Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="users-list-body">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Logs monitoring panel -->
+      <section class="logs-panel">
+        <h2 class="panel-title">Real-time Stream Controller Logs</h2>
+        <div class="logs-console" id="logs-console">
+          <!-- Dynamically populated -->
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Premium duration update Modal -->
+  <div class="modal-overlay" id="premium-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Upgrade User Subscription</h3>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="toggle-row">
+          <div>
+            <div style="font-weight: 600; margin-bottom: 4px;">Premium Tier Status</div>
+            <div style="font-size: 0.85rem; color: var(--text-muted);" id="modal-user-email">user@example.com</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="modal-premium-toggle" onchange="toggleDurationInput()">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="form-group" id="duration-input-container">
+          <label class="form-label">Subscription Duration (Days from now)</label>
+          <input type="number" id="modal-duration-days" class="form-input" value="30" min="1">
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 8px;">
+            Specify how many days of Premium access this user should receive.
+          </p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="savePremiumChanges()">Save Provisioning</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Changes deployed successfully.</div>
+
+  <script>
+    let users = [];
+    let activeEditUserId = null;
+
+    // Toast utility
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.innerText = message;
+      toast.style.display = 'block';
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, 3000);
+    }
+
+    // Auth verification on load
+    document.addEventListener('DOMContentLoaded', () => {
+      const token = localStorage.getItem('admin_token');
+      if (token) {
+        showDashboard();
+      } else {
+        showLogin();
+      }
+
+      // Password visibility toggle behavior
+      const togglePasswordBtn = document.getElementById('toggle-password');
+      const passwordInput = document.getElementById('password');
+      if (togglePasswordBtn && passwordInput) {
+        togglePasswordBtn.addEventListener('click', () => {
+          if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            togglePasswordBtn.innerText = '🙈';
+          } else {
+            passwordInput.type = 'password';
+            togglePasswordBtn.innerText = '👁️';
+          }
+        });
+      }
+    });
+
+    function showLogin() {
+      document.getElementById('auth-screen').style.display = 'flex';
+      document.getElementById('dashboard-screen').style.display = 'none';
+    }
+
+    function showDashboard() {
+      document.getElementById('auth-screen').style.display = 'none';
+      document.getElementById('dashboard-screen').style.display = 'flex';
+      fetchUsersData();
+      // Periodically poll for updates to show live stream activities and logs
+      setInterval(fetchUsersData, 5000);
+    }
+
+    // Login Form handler
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const usernameInput = document.getElementById('username').value;
+      const passwordInput = document.getElementById('password').value;
+      const errorMsg = document.getElementById('login-error');
+      errorMsg.innerText = '';
+
+      try {
+        const response = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ username: usernameInput, password: passwordInput })
+        });
+
+        const data = await response.json();
+        if (response.ok) {
+          localStorage.setItem('admin_token', data.token);
+          localStorage.setItem('admin_username', data.admin.username);
+          document.getElementById('admin-user-display').innerText = data.admin.username;
+          showDashboard();
+        } else {
+          errorMsg.innerText = data.error || 'Connection rejected.';
+        }
+      } catch (err) {
+        console.error(err);
+        errorMsg.innerText = 'Server host unreachable.';
+      }
+    });
+
+    // Logout
+    function logout() {
+      localStorage.removeItem('admin_token');
+      localStorage.removeItem('admin_username');
+      showLogin();
+    }
+
+    // Fetch users, streaming states, and logs
+    async function fetchUsersData() {
+      const token = localStorage.getItem('admin_token');
+      if (!token) return;
+
+      try {
+        const response = await fetch('/api/admin/users', {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (response.status === 401 || response.status === 403) {
+          logout();
+          return;
+        }
+
+        const data = await response.json();
+        users = data.users || [];
+        renderDashboard();
+      } catch (err) {
+        console.error('Error fetching admin data:', err);
+      }
+    }
+
+    // Render stats, lists, logs
+    function renderDashboard() {
+      // Stats count
+      const totalUsers = users.length;
+      const premiumUsers = users.filter(u => u.isPremium).length;
+      const activeRelays = users.filter(u => u.streamState && u.streamState.isActive).length;
+
+      document.getElementById('stat-total-users').innerText = totalUsers;
+      document.getElementById('stat-premium-users').innerText = premiumUsers;
+      document.getElementById('stat-active-relays').innerText = activeRelays;
+
+      filterUsers(); // Renders the list body with filters applied
+      renderSystemLogs();
+    }
+
+    // Filter and render users
+    function filterUsers() {
+      const query = document.getElementById('user-search').value.toLowerCase();
+      const tbody = document.getElementById('users-list-body');
+      tbody.innerHTML = '';
+
+      const filtered = users.filter(u => u.email.toLowerCase().includes(query));
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 30px;">No user profiles match search query.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(u => {
+        // Premium status cell
+        const isPremium = u.isPremium;
+        const premBadge = isPremium 
+          ? `<span class="badge badge-premium">Premium (SaaS)</span>` 
+          : `<span class="badge badge-free">Free User</span>`;
+
+        let validityText = 'N/A';
+        if (isPremium && u.premiumUntil) {
+          const date = new Date(u.premiumUntil);
+          validityText = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+          // Check if expired locally in rendering
+          if (new Date() > date) {
+            validityText = '<span style="color: var(--accent-red)">Expired</span>';
+          }
+        }
+
+        // Active stream status
+        const isStreaming = u.streamState && u.streamState.isActive;
+        const streamBadge = isStreaming 
+          ? `<span class="badge badge-active">Live: ${escapeHtml(u.streamState.title)}</span>`
+          : `<span class="badge badge-idle">Idle</span>`;
+
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td class="user-email">${escapeHtml(u.email)}</td>
+          <td>${premBadge}</td>
+          <td>${validityText}</td>
+          <td>${streamBadge}</td>
+          <td>
+            <button class="action-btn" onclick="openPremiumModal(${u.id})">Configure Access</button>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    // Render aggregate logs
+    function renderSystemLogs() {
+      const logsConsole = document.getElementById('logs-console');
+      // Aggregate all logs from all users, sort chronologically
+      let allLogs = [];
+      users.forEach(u => {
+        if (u.logs) {
+          u.logs.forEach(l => {
+            allLogs.push({
+              email: u.email,
+              ...l
+            });
+          });
+        }
+      });
+
+      allLogs.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+      // Limit to 20 logs
+      const displayedLogs = allLogs.slice(0, 20);
+
+      if (displayedLogs.length === 0) {
+        logsConsole.innerHTML = `<div style="color: var(--text-muted); font-style: italic;">No relay processes logs captured.</div>`;
+        return;
+      }
+
+      logsConsole.innerHTML = displayedLogs.map(l => {
+        const time = new Date(l.timestamp).toLocaleTimeString();
+        return `
+          <div class="log-entry">
+            <span class="log-time">[${time}]</span>
+            <span class="log-level ${l.level}">${l.level}</span>
+            <span style="color: #93c5fd; margin-right: 6px;">[${escapeHtml(l.email)}]</span>
+            <span class="log-text">${escapeHtml(l.message)}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Modal Control
+    function openPremiumModal(userId) {
+      activeEditUserId = userId;
+      const user = users.find(u => u.id === userId);
+      if (!user) return;
+
+      document.getElementById('modal-user-email').innerText = user.email;
+      document.getElementById('modal-premium-toggle').checked = user.isPremium;
+      document.getElementById('modal-duration-days').value = 30; // default to 30
+
+      toggleDurationInput();
+      
+      document.getElementById('premium-modal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('premium-modal').style.display = 'none';
+      activeEditUserId = null;
+    }
+
+    function toggleDurationInput() {
+      const isChecked = document.getElementById('modal-premium-toggle').checked;
+      const container = document.getElementById('duration-input-container');
+      if (isChecked) {
+        container.style.display = 'block';
+      } else {
+        container.style.display = 'none';
+      }
+    }
+
+    async function savePremiumChanges() {
+      if (!activeEditUserId) return;
+      
+      const token = localStorage.getItem('admin_token');
+      const isPremium = document.getElementById('modal-premium-toggle').checked;
+      const durationDays = isPremium ? parseInt(document.getElementById('modal-duration-days').value) : 0;
+
+      try {
+        const response = await fetch(`/api/admin/users/${activeEditUserId}/premium`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ isPremium, durationDays })
+        });
+
+        if (response.ok) {
+          showToast(`Access metrics updated for user.`);
+          closeModal();
+          fetchUsersData();
+        } else {
+          const err = await response.json();
+          alert(err.error || 'Failed to update access metrics.');
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Server connectivity failure.');
+      }
+    }
+
+    // Helpers
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.toString()
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
