@@ -379,3 +379,4 @@ const verifyAndResetPassword = async (req, res) => {
     }
 };
 exports.verifyAndResetPassword = verifyAndResetPassword;
+//# sourceMappingURL=auth.controller.js.map

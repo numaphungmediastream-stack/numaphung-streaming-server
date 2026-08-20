@@ -49,3 +49,4 @@ const checkPremiumSubscription = async (req, res, next) => {
     }
 };
 exports.checkPremiumSubscription = checkPremiumSubscription;
+//# sourceMappingURL=subscription.middleware.js.map

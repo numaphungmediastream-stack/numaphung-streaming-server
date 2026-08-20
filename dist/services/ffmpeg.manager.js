@@ -225,3 +225,4 @@ class FFmpegManager {
     }
 }
 exports.FFmpegManager = FFmpegManager;
+//# sourceMappingURL=ffmpeg.manager.js.map

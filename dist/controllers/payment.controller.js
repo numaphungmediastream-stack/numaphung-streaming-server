@@ -67,3 +67,4 @@ const mockCheckoutSuccess = async (req, res) => {
     });
 };
 exports.mockCheckoutSuccess = mockCheckoutSuccess;
+//# sourceMappingURL=payment.controller.js.map

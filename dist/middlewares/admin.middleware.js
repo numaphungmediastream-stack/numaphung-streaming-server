@@ -31,3 +31,4 @@ const authenticateAdmin = (req, res, next) => {
     });
 };
 exports.authenticateAdmin = authenticateAdmin;
+//# sourceMappingURL=admin.middleware.js.map

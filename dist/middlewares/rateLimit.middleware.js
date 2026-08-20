@@ -36,3 +36,4 @@ const rateLimiter = (options = {}) => {
     };
 };
 exports.rateLimiter = rateLimiter;
+//# sourceMappingURL=rateLimit.middleware.js.map

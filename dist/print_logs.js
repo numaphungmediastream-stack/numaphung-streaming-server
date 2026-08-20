@@ -17,3 +17,4 @@ main()
     .finally(async () => {
     await prisma.$disconnect();
 });
+//# sourceMappingURL=print_logs.js.map

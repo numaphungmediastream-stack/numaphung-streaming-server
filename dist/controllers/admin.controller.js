@@ -137,3 +137,4 @@ const updatePremiumDuration = async (req, res) => {
     }
 };
 exports.updatePremiumDuration = updatePremiumDuration;
+//# sourceMappingURL=admin.controller.js.map
