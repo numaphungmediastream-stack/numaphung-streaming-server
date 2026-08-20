@@ -1,4 +1,6 @@
 node_modules/
 dist/
 .prisma/client/
-.prisma/client/
+
+dist/
+node_modules/
